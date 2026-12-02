@@ -1,6 +1,6 @@
 import { motion, useReducedMotion } from 'motion/react'
 
-function CareerCard({ role, isExpanded, onToggle }) {
+function CareerCard({ role, logo, isExpanded, onToggle }) {
   const detailsId = `${role.id}-details`
   const shouldReduceMotion = useReducedMotion()
 
@@ -9,13 +9,14 @@ function CareerCard({ role, isExpanded, onToggle }) {
       <div className="career-heading">
         <button
           className="company-mark"
+          data-detail-trigger={`mark-${role.id}`}
           type="button"
           aria-label={`${isExpanded ? 'Hide' : 'Show'} details for ${role.title} at ${role.company}`}
           aria-expanded={isExpanded}
           aria-controls={detailsId}
           onClick={onToggle}
         >
-          {role.company}
+          {logo ? <img src={`${import.meta.env.BASE_URL}assets/companies/${logo}`} alt="" /> : role.company}
         </button>
         <h3>{role.title}</h3>
       </div>
@@ -25,9 +26,11 @@ function CareerCard({ role, isExpanded, onToggle }) {
         {' – '}
         <time dateTime={role.endDate}>{role.endLabel}</time>
       </p>
+      <p className="career-summary">{role.summary}</p>
 
       <button
         className="career-toggle"
+        data-detail-trigger={`role-${role.id}`}
         type="button"
         aria-label={`${isExpanded ? 'Hide' : 'Show'} details for ${role.title}`}
         aria-expanded={isExpanded}
@@ -52,8 +55,6 @@ function CareerCard({ role, isExpanded, onToggle }) {
         aria-hidden={!isExpanded}
         inert={!isExpanded}
       >
-        <p className="career-summary">{role.summary}</p>
-
         {role.responsibilities?.length > 0 && (
           <div className="career-detail-section">
             <h4>Responsibilities</h4>

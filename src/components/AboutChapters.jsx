@@ -1,16 +1,11 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import { AnimatePresence, animate, motion, useIsPresent, useMotionValue, useReducedMotion } from 'motion/react'
+import { aboutChapters as chapters } from '../data/aboutChapters'
 import './AboutChapters.css'
 
 const chapterDuration = 0.7
 const pathWidth = 520
 const pathHeight = 480
-
-const chapters = [
-  { id: 'education', number: '01', label: 'Education', previewTitle: 'Where it started', previewSummary: 'University of Toronto · Rotman Commerce', tint: '#c5eaff', ring: '#78bee8' },
-  { id: 'interests', number: '02', label: 'Interests', previewTitle: 'Outside the office', previewSummary: 'A few things I enjoy away from work.', tint: '#ffd5df', ring: '#ec96a9' },
-  { id: 'working', number: '03', label: 'What I’m Working On', previewTitle: 'Always learning', previewSummary: 'Personal projects, technology, and things I’m exploring.', tint: '#f8e5a0', ring: '#e9cc6f' },
-]
 
 function ChapterDetails({ chapter }) {
   if (chapter.id === 'education') {
@@ -75,8 +70,10 @@ function AboutReveal({ className, id, visible, children }) {
   )
 }
 
-export default function AboutChapters({ chapterOpen, onToggle, onSelectOpenChapter }) {
-  const [activeChapterId, setActiveChapterId] = useState('education')
+export default function AboutChapters({ chapterId, onToggle, onSelectOpenChapter }) {
+  const [previewChapterId, setPreviewChapterId] = useState(chapterId ?? chapters[0].id)
+  const chapterOpen = Boolean(chapterId)
+  const activeChapterId = chapterId ?? previewChapterId
   const reduceMotion = useReducedMotion()
   const duration = reduceMotion ? 0 : chapterDuration
   const activeChapterIndex = chapters.findIndex(({ id }) => id === activeChapterId)
@@ -91,10 +88,10 @@ export default function AboutChapters({ chapterOpen, onToggle, onSelectOpenChapt
     '--orbit-ring': chapter.ring,
   }
 
-  function selectChapter(id) {
+  function selectChapter(id, trigger) {
     if (id === activeChapterId) return
-    if (chapterOpen) onSelectOpenChapter(() => setActiveChapterId(id))
-    else setActiveChapterId(id)
+    setPreviewChapterId(id)
+    if (chapterOpen) onSelectOpenChapter(id, trigger)
   }
 
   useLayoutEffect(() => {
@@ -145,7 +142,7 @@ export default function AboutChapters({ chapterOpen, onToggle, onSelectOpenChapt
             type="button"
             key={id}
             aria-pressed={activeChapterId === id}
-            onClick={() => selectChapter(id)}
+            onClick={(event) => selectChapter(id, event.currentTarget)}
           ><span>{number}</span> {label}</button>)}
         </nav>
         <button
@@ -153,7 +150,11 @@ export default function AboutChapters({ chapterOpen, onToggle, onSelectOpenChapt
           type="button"
           aria-expanded={chapterOpen}
           aria-controls="about-chapter-details"
-          onClick={onToggle}
+          data-detail-trigger="chapter"
+          onClick={(event) => {
+            setPreviewChapterId(activeChapterId)
+            onToggle(activeChapterId, event.currentTarget)
+          }}
         >
           {chapterOpen ? '← Back to About' : `Explore ${chapter.label} ↗`}
         </button>
@@ -171,7 +172,7 @@ export default function AboutChapters({ chapterOpen, onToggle, onSelectOpenChapt
             animate={{ rotate: chapterOpen ? 65 : 0 }}
             transition={{ duration, ease: [0.76, 0, 0.24, 1] }}
           ><span /><span /><span /></motion.div>
-          <span className="about-chapter-star">✳</span>
+          <span className="about-chapter-star decorative-star" />
           <span className="about-chapter-spark">✧</span>
         </div>
 

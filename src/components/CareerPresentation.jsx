@@ -1,64 +1,46 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
-import { usePresentationLayout } from '../responsive'
+import { careerCompanies as companies } from '../data/careerCompanies'
 import { scrollWindowTo } from '../utils/scrollWindowTo'
 import './CareerPresentation.css'
-
-const companies = [
-  { name: 'BMO', asset: 'bmo.png', navigationAsset: 'bmo.svg', showName: true, colour: '#0079c8', tint: '#c5eaff', ring: '#78bee8', caption: 'Credit strategy', number: '01' },
-  { name: 'CIBC', asset: 'cibc-white.png', navigationAsset: 'cibc.svg', showName: true, colour: '#c41f3e', tint: '#ffd5df', ring: '#ec96a9', caption: 'Insights & leadership', number: '02' },
-  { name: 'RBC', asset: 'rbc.svg', navigationAsset: 'rbc.svg', colour: '#0059b3', tint: '#f8e5a0', ring: '#e9cc6f', caption: 'Analytics & tools', number: '03' },
-]
 
 const circleTransitionDuration = 0.85
 const detailTextDuration = 0.4
 
-export default function CareerPresentation({ roles, routeActive, onDetailChange, onReturnToCareer }) {
-  const [selectedId, setSelectedId] = useState(null)
-  const [travelDirection, setTravelDirection] = useState(1)
-  const [openingFromOverview, setOpeningFromOverview] = useState(false)
-  // A company selection displays all its roles; a role selection also records where to scroll.
+export default function CareerPresentation({ roles, selectedId, onOpen, onClose }) {
   const selectedRole = roles.find((role) => role.id === selectedId)
   const selectedCompanyName = selectedRole?.company ?? selectedId
   const visibleRoles = selectedCompanyName ? roles.filter((role) => role.company === selectedCompanyName) : []
   const selected = visibleRoles[0]
   const selectedCompanyIndex = companies.findIndex((company) => company.name === selected?.company)
+  const [selection, setSelection] = useState({ id: null, index: -1, direction: 1, opening: false })
+  if (selectedId !== selection.id) {
+    setSelection({
+      id: selectedId,
+      index: selectedCompanyIndex,
+      direction: selection.index <= selectedCompanyIndex ? 1 : -1,
+      opening: selection.id === null,
+    })
+  }
+  const { direction: travelDirection, opening: openingFromOverview } = selection
   const reduceMotion = useReducedMotion()
-  const presentationLayout = usePresentationLayout()
   const heading = useRef(null)
-  const origin = useRef(null)
   const roleSections = useRef({})
-  const pendingRoleId = useRef(null)
-  const pendingOpenFocus = useRef(false)
   const transition = { duration: reduceMotion ? 0 : circleTransitionDuration, ease: [0.76, 0, 0.24, 1] }
 
-  useEffect(() => {
-    if ((routeActive && presentationLayout) || !selectedId) return undefined
-    const frame = window.requestAnimationFrame(() => {
-      pendingRoleId.current = null
-      setOpeningFromOverview(false)
-      setSelectedId(null)
-      onDetailChange(false)
-      if (routeActive) onReturnToCareer(null)
-    })
-    return () => window.cancelAnimationFrame(frame)
-  }, [routeActive, presentationLayout, selectedId, onDetailChange, onReturnToCareer])
-
   useLayoutEffect(() => {
-    if (selectedId && pendingOpenFocus.current) {
-      pendingOpenFocus.current = false
-      heading.current?.focus({ preventScroll: true })
-    }
-  }, [selectedId])
+    if (selectedId && openingFromOverview) heading.current?.focus({ preventScroll: true })
+  }, [selectedId, openingFromOverview])
+
+  const targetRoleId = selectedRole && visibleRoles.length > 1 ? selectedRole.id : null
 
   useEffect(() => {
-    const targetId = pendingRoleId.current
+    const targetId = targetRoleId
     if (!targetId) return undefined
 
     const startingFocus = document.activeElement
     let stopScroll
     const delay = window.setTimeout(() => {
-      pendingRoleId.current = null
       const target = roleSections.current[targetId]
       if (!target || document.activeElement !== startingFocus) return
 
@@ -84,45 +66,7 @@ export default function CareerPresentation({ roles, routeActive, onDetailChange,
       window.clearTimeout(delay)
       stopScroll?.()
     }
-  }, [selectedId, reduceMotion])
-
-  function openRole(role, event) {
-    origin.current = event.currentTarget
-    pendingOpenFocus.current = true
-    pendingRoleId.current = roles.filter((item) => item.company === role.company).length > 1 ? role.id : null
-    setOpeningFromOverview(true)
-    setTravelDirection(1)
-    setSelectedId(role.id)
-    onDetailChange(true)
-  }
-
-  function openCompany(companyName, event) {
-    origin.current = event.currentTarget
-    pendingOpenFocus.current = true
-    pendingRoleId.current = null
-    setOpeningFromOverview(true)
-    setTravelDirection(1)
-    setSelectedId(companyName)
-    onDetailChange(true)
-  }
-
-  function navigateCompany(nextIndex) {
-    if (nextIndex === selectedCompanyIndex) return
-
-    pendingRoleId.current = null
-    setOpeningFromOverview(false)
-    setTravelDirection(nextIndex > selectedCompanyIndex ? 1 : -1)
-    setSelectedId(companies[nextIndex].name)
-    window.scrollTo({ top: 0, behavior: 'instant' })
-  }
-
-  function closeDetail() {
-    pendingRoleId.current = null
-    setOpeningFromOverview(false)
-    setSelectedId(null)
-    onDetailChange(false)
-    onReturnToCareer(origin.current)
-  }
+  }, [targetRoleId, reduceMotion])
 
   return (
     <div className="career-presentation">
@@ -145,16 +89,13 @@ export default function CareerPresentation({ roles, routeActive, onDetailChange,
 
       <div
         className={`career-stage${selected ? ' career-stage--detail' : ''}`}
-        onKeyDown={(event) => {
-          if (event.key === 'Escape' && selected) closeDetail()
-        }}
       >
         <div className="stage-grain" aria-hidden="true" />
         <motion.div className="journey-decoration" aria-hidden="true" animate={{ opacity: selected ? 0 : 1 }} transition={transition}>
           <svg viewBox="0 0 1000 260" preserveAspectRatio="none">
             <path d="M 70 155 C 220 -20 330 285 500 140 S 800 10 940 145" />
           </svg>
-          <span className="journey-star">✳</span>
+          <span className="journey-star decorative-star" />
           <span className="journey-spark">✧</span>
         </motion.div>
 
@@ -196,7 +137,8 @@ export default function CareerPresentation({ roles, routeActive, onDetailChange,
                   opacity: selected && !active ? 0 : 1,
                 }}
                 transition={transition}
-                onClick={(event) => openCompany(company.name, event)}
+                data-detail-trigger={`company-${company.name}`}
+                onClick={(event) => onOpen(company.name, event.currentTarget)}
               >
                 <motion.span
                   className="company-logo-lockup"
@@ -228,7 +170,7 @@ export default function CareerPresentation({ roles, routeActive, onDetailChange,
               <div className="journey-company" key={company.name}>
                 <p className="chapter-number">{company.number} / {company.caption}</p>
                 {roles.filter((role) => role.company === company.name).map((role) => (
-                  <button className="journey-role" key={role.id} onClick={(event) => openRole(role, event)}>
+                  <button className="journey-role" key={role.id} data-detail-trigger={`role-${role.id}`} onClick={(event) => onOpen(role.id, event.currentTarget)}>
                     <span>{role.title}</span>
                     <span className="journey-dates">{role.startLabel} – {role.endLabel} <span aria-hidden="true">↗</span></span>
                   </button>
@@ -241,7 +183,7 @@ export default function CareerPresentation({ roles, routeActive, onDetailChange,
         {selected && (
           <div className="role-screen">
             <h1 className="role-screen-title">Career experience at {selected.company}</h1>
-            <button className="journey-back" onClick={closeDetail}>← Back to career</button>
+            <button className="journey-back" onClick={onClose}>← Back to career</button>
             <nav className="company-navigation" aria-label="Career company navigation">
               {companies.map((company, index) => {
                 const isActive = index === selectedCompanyIndex
@@ -250,7 +192,7 @@ export default function CareerPresentation({ roles, routeActive, onDetailChange,
                     type="button"
                     className={`company-navigation-button${isActive ? ' company-navigation-button--active' : ''}`}
                     key={company.name}
-                    onClick={() => navigateCompany(index)}
+                    onClick={(event) => { if (!isActive) onOpen(company.name, event.currentTarget) }}
                     aria-label={`View ${company.name} career experience`}
                     aria-current={isActive ? 'page' : undefined}
                   >

@@ -82,6 +82,25 @@ body {
   overflow-x: clip;
 }
 
+.decorative-star {
+  --star-stroke: 0.0375em;
+  display: block;
+  width: 1em;
+  height: 1em;
+}
+
+.decorative-star::before,
+.decorative-star::after {
+  content: '';
+  position: absolute;
+  inset: 0.13em;
+  background:
+    linear-gradient(currentColor, currentColor) center / 100% var(--star-stroke) no-repeat,
+    linear-gradient(currentColor, currentColor) center / var(--star-stroke) 100% no-repeat;
+}
+
+.decorative-star::after { transform: rotate(45deg); }
+
 .site-shell {
   width: 100%;
   max-width: var(--site-shell-max);

@@ -187,20 +187,9 @@
   text-wrap: balance;
 }
 
-.intro-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; margin-top: 30px; }
-
-.profile-link {
-  display: inline-flex;
-  min-height: 44px;
-  align-items: center;
-  color: var(--muted);
-  font-size: 14px;
-  font-weight: 600;
-  text-underline-offset: 3px;
-}
-
 .explore-link {
   display: inline-block;
+  margin-top: 30px;
   padding: 12px 20px;
   border: 1px solid #d0cbc5;
   border-radius: 999px;
@@ -220,8 +209,7 @@
   transform: translateY(-2px);
 }
 
-.explore-link:focus-visible,
-.profile-link:focus-visible {
+.explore-link:focus-visible {
   outline: 3px solid currentColor;
   outline-offset: 4px;
 }
@@ -255,7 +243,7 @@
 .career-entry p + p {
   margin-top: 8px;
 }
-.career-summary {
+.career-entry .career-summary {
   line-height: 1.6;
   margin-top: 16px;
 }
@@ -290,6 +278,7 @@
   padding: 0 0 0 24px;
   box-sizing: border-box;
   border-left: 2px solid var(--border);
+  border-image: linear-gradient(var(--pastel-blue), var(--pastel-rose), var(--pastel-yellow)) 1;
   text-align: left;
 }
 
@@ -305,11 +294,13 @@
   content: '';
   position: absolute;
   left: -31px;
-  top: 28px;
+  top: 51px;
   width: 12px;
   height: 12px;
   border-radius: 50%;
-  background-color: var(--accent);
+  box-sizing: border-box;
+  border: 2px solid var(--company-ring, var(--border));
+  background-color: var(--company-tint, var(--pastel-blue));
 }
 
 .career-timeline .career-entry {
@@ -322,18 +313,26 @@
   place-items: center;
   width: 64px;
   height: 64px;
+  padding: 0;
   border-radius: 12px;
-  background-color: var(--accent-bg);
+  background-color: var(--surface);
   color: var(--text-h);
   font-size: 14px;
   font-weight: 700;
-  border: 1px solid var(--border);
+  border: 1px solid var(--company-ring, var(--border));
   font-family: inherit;
   cursor: pointer;
 }
 
 .company-mark:hover {
   border-color: currentColor;
+}
+
+.company-mark img {
+  display: block;
+  width: 67%;
+  height: 67%;
+  object-fit: contain;
 }
 
 .company-mark:focus-visible {
@@ -457,7 +456,7 @@
 
   .timeline-item::before {
     left: -23px;
-    top: 24px;
+    top: 35px;
   }
 
   .career-entry {

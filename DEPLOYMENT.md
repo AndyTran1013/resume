@@ -17,9 +17,8 @@ and can also be started manually from the Actions tab on that branch.
    **Settings > Pages**. Usually this is `https://USERNAME.github.io/REPOSITORY/`.
 
 The workflow reads the site's base path from GitHub Pages and passes it to Vite
-at build time. No repository name needs to be hardcoded, and local `npm run dev`
-continues to work as before. Root-level Pages sites and configured custom domains
-also use the correct base path.
+at build time. This overrides the local production default, so root-level Pages
+sites and configured custom domains also use the correct base path.
 
 The build's `postbuild` step copies the generated app entry point into `career/`,
 `projects/`, and `about/`, using the same route list as the navigation. GitHub Pages can
@@ -37,13 +36,13 @@ uses committed files on GitHub; unsaved or uncommitted local edits are not inclu
 To check a production build under a repository subpath locally:
 
 ```sh
-npm run build -- --base /ResumeSite/
-npm run preview -- --base /ResumeSite/
+npm run build
+npm run preview
 ```
 
 Open `http://localhost:4173/ResumeSite/` (or the port printed by Vite).
-Replace `ResumeSite` with your repository name if different.
-Also check `http://localhost:4173/ResumeSite/projects` and refresh it. The
+For a different base path, pass the same `-- --base /your-path/` override to both commands.
+Also check `http://localhost:4173/ResumeSite/projects?detail=commandy` and refresh it. The
 production build should contain `dist/projects/index.html` and
 `dist/career/index.html`.
 
