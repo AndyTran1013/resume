@@ -62,7 +62,7 @@ export default function CareerPresentation({ roles, routeActive, onDetailChange,
       const target = roleSections.current[targetId]
       if (!target || document.activeElement !== startingFocus) return
 
-      const targetHeading = target.querySelector('h3')
+      const targetHeading = target.querySelector('h2')
       const headingBounds = targetHeading?.getBoundingClientRect()
       if (headingBounds && headingBounds.top >= 100
         && headingBounds.bottom <= window.innerHeight * 0.55) {
@@ -240,6 +240,7 @@ export default function CareerPresentation({ roles, routeActive, onDetailChange,
 
         {selected && (
           <div className="role-screen">
+            <h1 className="role-screen-title">Career experience at {selected.company}</h1>
             <button className="journey-back" onClick={closeDetail}>← Back to career</button>
             <nav className="company-navigation" aria-label="Career company navigation">
               {companies.map((company, index) => {
@@ -286,7 +287,7 @@ export default function CareerPresentation({ roles, routeActive, onDetailChange,
                     }}
                   >
                     <p className="presentation-eyebrow">{role.company} / {role.department}{visibleRoles.length > 1 && ` · Role ${index + 1} of ${visibleRoles.length}`}</p>
-                    <h3 ref={index === 0 ? heading : null} tabIndex={-1}>{role.title}</h3>
+                    <h2 ref={index === 0 ? heading : null} tabIndex={-1}>{role.title}</h2>
                     <p className="role-screen-dates"><time dateTime={role.startDate}>{role.startLabel}</time> – <time dateTime={role.endDate}>{role.endLabel}</time></p>
                     <p className="role-screen-summary">{role.summary}</p>
                     <div className="role-screen-sections">
@@ -296,7 +297,7 @@ export default function CareerPresentation({ roles, routeActive, onDetailChange,
                         ['Relevant work', role.projects],
                       ].map(([title, items]) => items?.length > 0 && (
                         <section key={title}>
-                          <h4>{title}</h4>
+                          <h3>{title}</h3>
                           <ul>{items.map((item) => <li key={item}>{item}</li>)}</ul>
                         </section>
                       ))}

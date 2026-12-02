@@ -21,6 +21,7 @@ Use Node.js 24 and npm.
 npm ci
 npm run dev
 npm run lint
+npm test
 ```
 
 ## Production preview and deployment

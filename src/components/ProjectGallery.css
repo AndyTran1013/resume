@@ -45,7 +45,7 @@
 .project-slot--sliding { position: relative; }
 .project-slot--sliding .project-card { position: absolute; top: 0; left: 0; }
 .project-slot:not(.project-slot--featured, .project-slot--expanded) { align-self: stretch; }
-.project-slot:not(.project-slot--featured, .project-slot--expanded) :is(.project-card, .project-card-trigger) { height: 100%; }
+.project-slot:not(.project-slot--featured, .project-slot--expanded) :is(.project-card, .project-card-summary) { height: 100%; }
 .project-card {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 0fr);
@@ -61,17 +61,19 @@
   grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
   box-shadow: 0 20px 50px #303a501c;
 }
-.project-card-trigger {
+.project-card-summary {
+  position: relative;
   display: flex;
   flex-direction: column;
-  width: 100%;
   min-width: 0;
+}
+.project-card-trigger {
+  position: absolute;
+  inset: 0;
+  width: 100%;
   padding: 0;
   border: 0;
   background: transparent;
-  color: inherit;
-  text-align: left;
-  font: inherit;
   cursor: pointer;
 }
 .project-card-trigger:focus-visible { outline: 3px solid #6246a6; outline-offset: -5px; border-radius: 24px; }

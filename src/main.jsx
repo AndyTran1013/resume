@@ -10,7 +10,8 @@ const basename = import.meta.env.BASE_URL.replace(/\/$/, '')
 // Pages serves route entry points from directories, adding a trailing slash on a direct visit.
 // Keep the public URL consistent with client-side navigation after the entry point loads.
 if (siteRoutes.some(({ path }) => path !== '/' && window.location.pathname === `${basename}${path}/`)) {
-  window.history.replaceState(window.history.state, '', `${window.location.pathname.slice(0, -1)}${window.location.search}`)
+  const { pathname, search, hash } = window.location
+  window.history.replaceState(window.history.state, '', `${pathname.slice(0, -1)}${search}${hash}`)
 }
 
 createRoot(document.getElementById('root')).render(

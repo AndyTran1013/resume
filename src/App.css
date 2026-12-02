@@ -15,7 +15,7 @@
 
 .site-shell { --site-nav-height: 62px; }
 .site-main > :is(#career-heading, #projects, #about) { padding-top: var(--site-nav-height); }
-.site-main :is(a, button, [tabindex]) { scroll-margin-top: calc(var(--site-nav-height) + 12px); }
+.site-main > section :is(a, button, [tabindex]) { scroll-margin-top: calc(var(--site-nav-height) + 12px); }
 .site-main > section:focus-visible { outline: 3px solid #6246a6; outline-offset: -3px; }
 
 .skip-link {

@@ -102,6 +102,7 @@
   .journey-dates { display: block; font-size: 12px; color: #635e6a; margin-top: 8px; }
   .journey-dates > span { float: right; font-size: 18px; }
   .role-screen { position: relative; min-height: 530px; padding: 28px 36px 40px; box-sizing: border-box; pointer-events: none; }
+  .role-screen-title { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .role-screen button, .role-screen-content { pointer-events: auto; }
   .journey-back { min-height: 44px; border: 1px solid #d0cbc5; border-radius: 999px; background: #fffcf7; padding: 10px 16px; font: inherit; font-size: 14px; color: #272c43; cursor: pointer; transition: background-color 300ms ease; }
   .journey-back:hover { background: #e9e4dd; }
@@ -126,16 +127,16 @@
     padding-top: 40px;
   }
   .role-screen-content .presentation-eyebrow { color: #625c70; font-size: 11px; }
-  .role-screen-content h3 { font-size: clamp(25px, 3vw, 36px); line-height: 1.15; letter-spacing: -0.7px; margin: 14px 0; }
+  .role-screen-content h2 { font-size: clamp(25px, 3vw, 36px); font-weight: 700; line-height: 1.15; letter-spacing: -0.7px; margin: 14px 0; }
   .role-screen-dates { color: #625c70; font-size: 14px; }
   .role-screen-summary { font-size: 17px; line-height: 1.65; margin-top: 24px; }
   .role-screen-sections { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin-top: 28px; }
-  .role-screen-sections h4 { margin: 0 0 12px; font-size: 14px; }
+  .role-screen-sections h3 { margin: 0 0 12px; font-size: 14px; }
   .role-screen-sections ul { padding-left: 18px; margin: 0; font-size: 14px; line-height: 1.6; }
   .role-screen-sections li + li { margin-top: 8px; }
   .presentation-skills { display: flex; flex-wrap: wrap; gap: 8px; padding: 0; margin: 24px 0 0; list-style: none; }
   .presentation-skills li { background: #fff9; border: 1px solid #dedbd5; border-radius: 999px; padding: 6px 12px; font-size: 12px; }
-  .career-presentation button:focus-visible, .role-screen-content h3:focus-visible { outline: 3px solid #6246a6; outline-offset: 5px; }
+  .career-presentation button:focus-visible, .role-screen-content h2:focus-visible { outline: 3px solid #6246a6; outline-offset: 5px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

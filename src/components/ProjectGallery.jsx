@@ -125,14 +125,15 @@ export default function ProjectGallery({ expandedProjectId, onToggleProject }) {
               data-project-id={project.id}
             >
               <article className={`project-card${isExpanded ? ' project-card--expanded' : ''}`}>
-                <button
-                  className="project-card-trigger"
-                  type="button"
-                  aria-expanded={isExpanded}
-                  aria-controls={detailId}
-                  aria-label={`${isExpanded ? 'Close' : 'Explore'} ${project.title} project details`}
-                  onClick={(event) => toggleProject(project.id, event.currentTarget)}
-                >
+                <div className="project-card-summary">
+                  <button
+                    className="project-card-trigger"
+                    type="button"
+                    aria-expanded={isExpanded}
+                    aria-controls={detailId}
+                    aria-label={`${isExpanded ? 'Close' : 'Explore'} ${project.title} project details`}
+                    onClick={(event) => toggleProject(project.id, event.currentTarget)}
+                  />
                   <span className="project-preview">
                     <img src={`${import.meta.env.BASE_URL}${project.preview}`} alt={project.previewAlt} />
                   </span>
@@ -146,7 +147,7 @@ export default function ProjectGallery({ expandedProjectId, onToggleProject }) {
                   <span className="project-skills" aria-label="Technologies and skills">
                     {project.skills.map((skill) => <span key={skill}>{skill}</span>)}
                   </span>
-                </button>
+                </div>
 
                 <div className="project-details" id={detailId} hidden={!isExpanded}>
                   <div className="project-details-inner">

@@ -38,7 +38,7 @@
 .about-chapter-topline { position: relative; z-index: 2; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; padding: 24px clamp(24px, 3vw, 44px); }
 .about-chapter-nav { display: flex; flex-wrap: wrap; gap: 6px; }
 .about-chapter-nav-button { min-height: 44px; padding: 8px 12px; border: 1px solid transparent; border-radius: 999px; background: transparent; color: #625c70; font: inherit; font-size: 13px; font-weight: 650; cursor: pointer; transition: background-color var(--motion-feedback) ease, border-color var(--motion-feedback) ease, color var(--motion-feedback) ease; }
-.about-chapter-nav-button span { margin-right: 5px; color: #ca6b39; font-size: 11px; }
+.about-chapter-nav-button span { margin-right: 5px; font-size: 11px; }
 .about-chapter-nav-button:hover { background: #f5eee6; color: #272c43; }
 .about-chapter-nav-button[aria-pressed='true'] { border-color: #d0cbc5; background: #fff; color: #272c43; }
 .about-chapter-nav-button:focus-visible { outline: 3px solid #6246a6; outline-offset: 3px; }
@@ -80,7 +80,9 @@
 .about-interest-list,
 .about-working-list { display: grid; gap: 0; margin: 24px 0 0; padding: 0; list-style: none; border-top: 1px solid #d0cbc5; }
 .about-interest-list li { display: flex; align-items: baseline; gap: 16px; padding: 12px 0; border-bottom: 1px solid #d0cbc5; color: #272c43; font-size: 18px; font-weight: 600; }
-.about-interest-list li span { color: #ca6b39; font-size: 12px; font-weight: 700; }
+.about-chapter-nav-button span,
+.about-interest-list li span { color: #a8512a; }
+.about-interest-list li span { font-size: 12px; font-weight: 700; }
 .about-working-list li { padding: 12px 0; border-bottom: 1px solid #d0cbc5; }
 .about-working-list h3 { margin: 0 0 4px; color: #272c43; font-size: 16px; }
 .about-working-list p { margin: 4px 0 0; color: #625c70; font-size: 15px; line-height: 1.5; }
@@ -112,7 +114,7 @@
   .about-chapter--open .about-chapter-art { height: 115px; }
   .about-chapter-art { margin-inline: 24px; }
   .about-chapter { --orbit-size: 82px; --orbit-max-size: 92px; }
-  .about-chapter-star { top: 0; left: 98%; font-size: 28px; }
+  .about-chapter-star { top: 0; right: -8px; left: auto; font-size: 28px; }
   .about-chapter-spark { top: 86%; left: 8%; font-size: 28px; }
   .about-chapter-copy { padding: 0 20px 32px; }
   .about-education-facts > div { grid-template-columns: 1fr; gap: 2px; }

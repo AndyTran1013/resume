@@ -8,6 +8,7 @@
     "build": "vite build",
     "postbuild": "node scripts/create-route-entrypoints.mjs",
     "lint": "eslint .",
+    "test": "node --test",
     "preview": "vite preview"
   },
   "dependencies": {
