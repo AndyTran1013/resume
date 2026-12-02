@@ -2,7 +2,7 @@
 
 A professional portfolio covering Andy Tran’s experience in banking, financial risk, and analytics, alongside projects in finance, technology, and practical problem-solving.
 
-[Visit the portfolio](https://andytran1013.github.io/ResumeSite/)
+[Visit the portfolio](https://andytran1013.github.io/resume/)
 
 ## Features
 
@@ -31,6 +31,8 @@ npm run build
 npm run preview
 ```
 
-Open the preview at [localhost:4173/ResumeSite/](http://localhost:4173/ResumeSite/). Build and preview share the GitHub Pages base path. The development server still runs at the root. The build creates static entry points for Career, Projects, and About so direct visits work on GitHub Pages.
+Open the preview at [localhost:4173/resume/](http://localhost:4173/resume/). Build and preview share the GitHub Pages base path. The development server still runs at the root. The build creates static entry points for Career, Projects, and About so direct visits work on GitHub Pages.
+
+To preview on another device on the same network, run `npm run preview -- --host 0.0.0.0` and open the displayed network URL ending in `/resume/`.
 
 The Pages workflow runs on the default branch and can also be dispatched manually. See [deployment setup](DEPLOYMENT.md) for the build and publishing details.

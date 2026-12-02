@@ -42,7 +42,7 @@ export const projects = [
     approach: 'I separated role content from the interface, built a company-based career presentation, and added keyboard controls, reduced-motion support, and a mobile timeline.',
     result: 'A live portfolio that lets visitors browse the career overview, open each company, and read the roles in context.',
     process: 'I used AI assistance to speed up implementation, then reviewed changes, tested the interactions in the browser, and checked lint and production builds.',
-    liveUrl: 'https://andytran1013.github.io/ResumeSite/',
-    sourceUrl: 'https://github.com/AndyTran1013/ResumeSite',
+    liveUrl: 'https://andytran1013.github.io/resume/',
+    sourceUrl: 'https://github.com/AndyTran1013/resume',
   },
 ]

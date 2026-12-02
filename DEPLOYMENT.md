@@ -40,9 +40,9 @@ npm run build
 npm run preview
 ```
 
-Open `http://localhost:4173/ResumeSite/` (or the port printed by Vite).
+Open `http://localhost:4173/resume/` (or the port printed by Vite).
 For a different base path, pass the same `-- --base /your-path/` override to both commands.
-Also check `http://localhost:4173/ResumeSite/projects?detail=commandy` and refresh it. The
+Also check `http://localhost:4173/resume/projects?detail=commandy` and refresh it. The
 production build should contain `dist/projects/index.html` and
 `dist/career/index.html`.
 
