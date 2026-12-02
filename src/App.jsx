@@ -10,7 +10,7 @@ import { flushSync } from 'react-dom'
 import { Link, useLocation, useNavigate } from 'react-router'
 import { scrollWindowTo } from './utils/scrollWindowTo'
 import { siteRoutes } from './siteRoutes'
-import { presentationMediaQuery, sectionScrollDuration, usesPresentationControls } from './responsive'
+import { presentationMediaQuery, projectTransitionDuration, sectionScrollDuration, usesPresentationControls } from './responsive'
 
 const routeTargets = Object.fromEntries(siteRoutes.map(({ path, targetId }) => [path, targetId]))
 const gestureThreshold = 88
@@ -73,14 +73,15 @@ function App() {
     wheelLocked.current = false
   }, [])
 
-  const enterSection = useCallback((targetId, { instant = false, focus = true, landing = 'start', reveal, onComplete, onStop } = {}) => {
+  const enterSection = useCallback((targetId, { instant = false, focus = true, landing = 'start', duration = sectionScrollDuration(), reveal, onComplete, onStop } = {}) => {
     const target = document.getElementById(targetId)
     if (!target) return
 
     const startingFocus = document.activeElement
     const destination = () => {
-      if (reveal?.isConnected) {
-        const { top } = reveal.getBoundingClientRect()
+      if (reveal?.offsetParent) {
+        // Use the card slot’s layout position while its visual position is animated.
+        const top = reveal.offsetParent.getBoundingClientRect().top + reveal.offsetTop
         const inset = (navRef.current?.offsetHeight ?? 0) + 12
         return top >= inset && top <= window.innerHeight - 44 ? window.scrollY : window.scrollY + top - inset
       }
@@ -92,7 +93,7 @@ function App() {
     programmaticScroll.current = true
     stopSectionScroll.current = scrollWindowTo(destination, {
       instant,
-      duration: sectionScrollDuration(),
+      duration,
       ease: 'easeInOut',
       interruptOnInput: !usesPresentationControls(),
       onComplete: () => {
@@ -125,7 +126,7 @@ function App() {
     }, remaining)
   }, [])
 
-  const moveToSection = useCallback((path, { commit = false, instant = false, focus = true, landing = 'start', reveal } = {}) => {
+  const moveToSection = useCallback((path, { commit = false, instant = false, focus = true, landing = 'start', duration, reveal } = {}) => {
     if (!routeTargets[path]) return
     window.cancelAnimationFrame(pendingRouteFrame.current)
     const presentationMode = usesPresentationControls()
@@ -146,6 +147,7 @@ function App() {
       instant,
       focus,
       landing,
+      duration,
       reveal,
       onComplete: () => {
         if (id !== transitionId.current) return
@@ -326,12 +328,18 @@ function App() {
     cancelSectionScroll()
     flushSync(() => setExpandedProjectId(closing ? null : id))
     if (restoreFocus) trigger.focus({ preventScroll: true })
-    moveToSection('/projects', { commit: true, instant: true, focus: false, reveal: closing ? trigger : undefined })
+    moveToSection('/projects', {
+      commit: true,
+      instant: closing,
+      focus: false,
+      duration: projectTransitionDuration(),
+      reveal: closing ? trigger.closest('.project-slot') : undefined,
+    })
   }
 
-  function handleChapterToggle() {
+  function updateAboutDisclosure(update) {
     cancelSectionScroll()
-    flushSync(() => setChapterOpen((open) => !open))
+    flushSync(update)
     moveToSection('/about', { commit: true, instant: true, focus: false })
   }
 
@@ -380,15 +388,18 @@ function App() {
           </div>
 
           <div className="intro">
-            <p className="intro-eyebrow">Banking · Risk · Analytics</p>
+            <p className="intro-eyebrow">Finance · Risk · Analytics</p>
             <h1 id="home-title">Andy Tran</h1>
             <p className="intro-lede">
-              Risk and analytics leader with a focus on data, automation, and practical tools.
+              Risk and analytics professional with experience in banking, lending strategy, and data-driven decision-making.
             </p>
-            <p>Exploring opportunities in data analytics and automation.</p>
-            <Link className="explore-link" to="/career" onClick={(event) => handleRouteNavigation(event, '/career')}>
-              Explore my career
-            </Link>
+            <p>Interested in the intersection of finance, data, and technology.</p>
+            <div className="intro-actions">
+              <Link className="explore-link" to="/career" onClick={(event) => handleRouteNavigation(event, '/career')}>
+                Explore my career
+              </Link>
+              <a className="profile-link" href="https://github.com/AndyTran1013">GitHub</a>
+            </div>
           </div>
         </section>
 
@@ -428,7 +439,11 @@ function App() {
             <span className="home-orbit home-orbit--blue about-page-orbit about-page-orbit--large"><span /><span /></span>
             <span className="home-orbit home-orbit--rose about-page-orbit about-page-orbit--small"><span /><span /></span>
           </div>
-          <AboutChapters chapterOpen={chapterOpen} onToggle={handleChapterToggle} />
+          <AboutChapters
+            chapterOpen={chapterOpen}
+            onToggle={() => updateAboutDisclosure(() => setChapterOpen((open) => !open))}
+            onSelectOpenChapter={updateAboutDisclosure}
+          />
         </section>
 
         <div className="ticks" aria-hidden="true" />

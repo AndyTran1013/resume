@@ -8,6 +8,10 @@ export function usesPresentationControls() {
   return window.matchMedia(presentationMediaQuery).matches
 }
 
+export function projectTransitionDuration() {
+  return motionDuration('--motion-spatial')
+}
+
 // Shared subscription for components that must release desktop-only UI on resize.
 export function usePresentationLayout() {
   const [isPresentation, setIsPresentation] = useState(usesPresentationControls)
@@ -24,7 +28,11 @@ export function usePresentationLayout() {
 }
 
 export function sectionScrollDuration() {
-  const value = getComputedStyle(document.documentElement).getPropertyValue('--motion-section').trim()
+  return motionDuration('--motion-section')
+}
+
+function motionDuration(property) {
+  const value = getComputedStyle(document.documentElement).getPropertyValue(property).trim()
   const duration = Number.parseFloat(value)
   if (!Number.isFinite(duration)) return 0
   if (value.endsWith('ms')) return duration / 1000

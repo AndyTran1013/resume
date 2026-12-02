@@ -1,16 +1,35 @@
-# React + Vite
+# Andy Tran’s Career Portfolio
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A professional portfolio covering Andy Tran’s experience in banking, financial risk, and analytics, alongside projects in finance, technology, and practical problem-solving.
 
-Currently, two official plugins are available:
+[Visit the portfolio](https://andytran1013.github.io/ResumeSite/)
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Features
 
-## React Compiler
+- Career overview organized by company, with an expandable timeline on smaller screens.
+- A featured project and supporting case studies with keyboard-accessible controls.
+- About chapters covering education, interests, and current projects.
+- Responsive navigation, deep links, and reduced-motion support.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+The site uses React, JavaScript, CSS, React Router, Motion, and Vite. GitHub Actions builds and publishes it to GitHub Pages.
 
-## Expanding the ESLint configuration
+## Local development
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+Use Node.js 24 and npm.
+
+```sh
+npm ci
+npm run dev
+npm run lint
+```
+
+## Production preview and deployment
+
+```sh
+npm run build -- --base /ResumeSite/
+npm run preview -- --base /ResumeSite/
+```
+
+Open the preview at [localhost:4173/ResumeSite/](http://localhost:4173/ResumeSite/). The build creates static entry points for Career, Projects, and About so direct visits work on GitHub Pages.
+
+The Pages workflow runs on the default branch and can also be dispatched manually. See [deployment setup](DEPLOYMENT.md) for the build and publishing details.

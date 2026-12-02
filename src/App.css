@@ -184,11 +184,23 @@
   color: #272c43;
   font-size: clamp(20px, 2.2vw, 28px);
   line-height: 1.35;
+  text-wrap: balance;
+}
+
+.intro-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; margin-top: 30px; }
+
+.profile-link {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 600;
+  text-underline-offset: 3px;
 }
 
 .explore-link {
   display: inline-block;
-  margin-top: 30px;
   padding: 12px 20px;
   border: 1px solid #d0cbc5;
   border-radius: 999px;
@@ -208,7 +220,8 @@
   transform: translateY(-2px);
 }
 
-.explore-link:focus-visible {
+.explore-link:focus-visible,
+.profile-link:focus-visible {
   outline: 3px solid currentColor;
   outline-offset: 4px;
 }

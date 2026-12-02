@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState } from 'react'
-import { animate, motion, useMotionValue, useReducedMotion } from 'motion/react'
+import { AnimatePresence, animate, motion, useIsPresent, useMotionValue, useReducedMotion } from 'motion/react'
 import './AboutChapters.css'
 
 const chapterDuration = 0.7
@@ -9,7 +9,7 @@ const pathHeight = 480
 const chapters = [
   { id: 'education', number: '01', label: 'Education', previewTitle: 'Where it started', previewSummary: 'University of Toronto · Rotman Commerce', tint: '#c5eaff', ring: '#78bee8' },
   { id: 'interests', number: '02', label: 'Interests', previewTitle: 'Outside the office', previewSummary: 'A few things I enjoy away from work.', tint: '#ffd5df', ring: '#ec96a9' },
-  { id: 'working', number: '03', label: 'What I’m Working On', previewTitle: 'Always learning', previewSummary: 'A few personal experiments and skills in progress.', tint: '#f8e5a0', ring: '#e9cc6f' },
+  { id: 'working', number: '03', label: 'What I’m Working On', previewTitle: 'Always learning', previewSummary: 'Personal projects, technology, and things I’m exploring.', tint: '#f8e5a0', ring: '#e9cc6f' },
 ]
 
 function ChapterDetails({ chapter }) {
@@ -28,9 +28,9 @@ function ChapterDetails({ chapter }) {
   if (chapter.id === 'interests') {
     return <>
       <h2>Outside the office</h2>
-      <p className="about-chapter-lede">Badminton, climbing, skiing, and riding motorcycles.</p>
+      <p className="about-chapter-lede">I enjoy staying active, exploring new places, and finding new things to learn.</p>
       <ul className="about-interest-list" aria-label="Interests">
-        {['Badminton', 'Climbing', 'Skiing', 'Motorcycles'].map((interest, index) => (
+        {['Badminton', 'Climbing', 'Skiing', 'Motorcycles', 'Travel'].map((interest, index) => (
           <li key={interest}><span>{String(index + 1).padStart(2, '0')}</span>{interest}</li>
         ))}
       </ul>
@@ -39,22 +39,27 @@ function ChapterDetails({ chapter }) {
 
   return <>
     <h2>What I’m working on</h2>
-    <p className="about-chapter-lede">Examples in progress. These are draft notes, not finished projects.</p>
-    <ul className="about-working-list" aria-label="Examples in progress">
-      <li><h3>TRML &amp; NAS</h3><p>Learning to use TRML and configuring my NAS.</p></li>
-      <li><h3>Python</h3><p>Learning Python for personal projects.</p></li>
-      <li><h3>AI for personal projects</h3><p>Exploring how AI can help me develop and test ideas.</p></li>
+    <p className="about-chapter-lede">Outside of work, I enjoy experimenting with technology and building things that make everyday life a little easier.</p>
+    <ul className="about-working-list" aria-label="Current interests and projects">
+      <li><h3>Personal finance tools</h3><p>Developing a more practical way to manage and understand my finances.</p></li>
+      <li><h3>Home technology</h3><p>Experimenting with TRMNL displays, self-hosting, and NAS infrastructure.</p></li>
+      <li><h3>Programming &amp; automation</h3><p>Exploring Python, automation, and AI-assisted software development through personal projects.</p></li>
     </ul>
   </>
 }
 
-function SwitchingCopy({ chapter, reduceMotion, children }) {
+function ChapterCopy({ ref, chapter, reduceMotion, children }) {
+  const isPresent = useIsPresent()
   return (
     <motion.div
-      key={chapter.id}
-      initial={reduceMotion ? false : { opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ duration: reduceMotion ? 0 : 0.2 }}
+      ref={ref}
+      className="about-copy-panel"
+      initial={reduceMotion ? false : { opacity: 0, x: 16 }}
+      animate={{ opacity: 1, x: 0 }}
+      exit={{ opacity: reduceMotion ? 1 : 0, x: reduceMotion ? 0 : -12, transition: { duration: reduceMotion ? 0 : 0.16 } }}
+      transition={{ duration: reduceMotion ? 0 : 0.3, ease: 'easeOut' }}
+      aria-hidden={!isPresent}
+      inert={!isPresent}
     >
       <p className="about-eyebrow">Chapter {chapter.number} / {chapter.label}</p>
       {children}
@@ -62,7 +67,15 @@ function SwitchingCopy({ chapter, reduceMotion, children }) {
   )
 }
 
-export default function AboutChapters({ chapterOpen, onToggle }) {
+function AboutReveal({ className, id, visible, children }) {
+  return (
+    <div id={id} className={`about-reveal ${className}`} data-visible={visible} aria-hidden={!visible} inert={!visible}>
+      <div className="about-reveal-inner">{children}</div>
+    </div>
+  )
+}
+
+export default function AboutChapters({ chapterOpen, onToggle, onSelectOpenChapter }) {
   const [activeChapterId, setActiveChapterId] = useState('education')
   const reduceMotion = useReducedMotion()
   const duration = reduceMotion ? 0 : chapterDuration
@@ -76,6 +89,12 @@ export default function AboutChapters({ chapterOpen, onToggle }) {
   const chapterVisualStyle = {
     '--orbit-tint': chapter.tint,
     '--orbit-ring': chapter.ring,
+  }
+
+  function selectChapter(id) {
+    if (id === activeChapterId) return
+    if (chapterOpen) onSelectOpenChapter(() => setActiveChapterId(id))
+    else setActiveChapterId(id)
   }
 
   useLayoutEffect(() => {
@@ -110,11 +129,13 @@ export default function AboutChapters({ chapterOpen, onToggle }) {
   }, [chapterProgress, reduceMotion, travelProgress, orbitLeft, orbitTop])
 
   return <div className="about-content">
-    <header className="about-intro" hidden={chapterOpen}>
-      <p className="about-eyebrow">A little more about me</p>
-      <h2 id="about-title">Beyond the numbers</h2>
-      <p>My background and the interests that keep me curious, one chapter at a time.</p>
-    </header>
+    <AboutReveal className="about-intro-reveal" visible={!chapterOpen}>
+      <header className="about-intro">
+        <p className="about-eyebrow">A little more about me</p>
+        <h2 id="about-title">Beyond the numbers</h2>
+        <p>My background and the interests that keep me curious, one chapter at a time.</p>
+      </header>
+    </AboutReveal>
 
     <div className={`about-chapter${chapterOpen ? ' about-chapter--open' : ''}`} style={chapterVisualStyle}>
       <div className="about-chapter-topline">
@@ -124,7 +145,7 @@ export default function AboutChapters({ chapterOpen, onToggle }) {
             type="button"
             key={id}
             aria-pressed={activeChapterId === id}
-            onClick={() => setActiveChapterId(id)}
+            onClick={() => selectChapter(id)}
           ><span>{number}</span> {label}</button>)}
         </nav>
         <button
@@ -155,21 +176,21 @@ export default function AboutChapters({ chapterOpen, onToggle }) {
         </div>
 
         <div className="about-chapter-copy">
-          {!chapterOpen && (
-            <div className="about-chapter-preview">
-              <SwitchingCopy chapter={chapter} reduceMotion={reduceMotion}>
+          <AboutReveal className="about-chapter-preview" visible={!chapterOpen}>
+            <AnimatePresence initial={false} mode="popLayout">
+              <ChapterCopy key={chapter.id} chapter={chapter} reduceMotion={reduceMotion}>
                 <h3>{chapter.previewTitle}</h3>
                 <p>{chapter.previewSummary}</p>
-              </SwitchingCopy>
-            </div>
-          )}
-          <div className="about-chapter-details" id="about-chapter-details" hidden={!chapterOpen}>
-            {chapterOpen && (
-              <SwitchingCopy chapter={chapter} reduceMotion={reduceMotion}>
+              </ChapterCopy>
+            </AnimatePresence>
+          </AboutReveal>
+          <AboutReveal className="about-chapter-details" id="about-chapter-details" visible={chapterOpen}>
+            <AnimatePresence initial={false} mode="popLayout">
+              <ChapterCopy key={chapter.id} chapter={chapter} reduceMotion={reduceMotion}>
                 <ChapterDetails chapter={chapter} />
-              </SwitchingCopy>
-            )}
-          </div>
+              </ChapterCopy>
+            </AnimatePresence>
+          </AboutReveal>
         </div>
       </div>
     </div>
