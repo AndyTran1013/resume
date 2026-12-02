@@ -12,11 +12,16 @@
   box-sizing: border-box;
   width: min(100%, var(--site-shell-max));
   padding: 18px var(--nav-edge) 0;
-  background: var(--canvas);
   transform: translateX(-50%);
 }
 
-.site-navigation--home { background: transparent; }
+.site-navigation:not(.site-navigation--home)::before {
+  position: absolute;
+  inset: 0 calc((100% - 100vw) / 2);
+  z-index: -1;
+  background: var(--canvas);
+  content: '';
+}
 
 .site-navigation[inert] { visibility: hidden; }
 

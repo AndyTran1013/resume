@@ -38,9 +38,13 @@ export function scrollWindowTo(top, { duration = 0.9, ease = 'easeInOut', instan
   }
 
   if (interruptOnInput) {
-    for (const eventName of ['wheel', 'touchstart', 'pointerdown', 'keydown']) {
+    for (const eventName of ['wheel', 'touchmove']) {
       window.addEventListener(eventName, stop, { passive: true, signal: listeners.signal })
     }
+    window.addEventListener('keydown', (event) => {
+      if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End'].includes(event.key)) stop()
+      if (event.key === ' ' && !event.target?.closest?.('button, input, textarea, select, [contenteditable]')) stop()
+    }, { signal: listeners.signal })
   }
 
   return stop

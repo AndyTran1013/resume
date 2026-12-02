@@ -6,14 +6,14 @@
     width: 100%;
     border-inline: 0;
   }
-  .site-shell--career-presentation > .ticks,
-  .site-shell--career-presentation > #spacer {
+  .site-main > .ticks,
+  .site-main > #spacer {
     display: none;
   }
-  .site-shell--career-detail > :not(#career-heading):not(.site-navigation) {
+  .site-shell--career-detail .site-main > :not(#career-heading) {
     display: none;
   }
-  .site-shell--career-detail > #career-heading {
+  .site-shell--career-detail .site-main > #career-heading {
     padding-top: 0;
   }
   .career--career-presentation {
@@ -25,7 +25,7 @@
     background: #f9f6f0;
     color: #272c43;
   }
-  .career--career-presentation > .career-timeline { display: none; }
+  .career--career-presentation > :is(.career-timeline, .compact-career-intro) { display: none; }
   .career-presentation {
     display: flex;
     flex-direction: column;
@@ -37,7 +37,7 @@
   .career--detail .presentation-intro { padding-block: 0; }
   .presentation-eyebrow { font-size: 12px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase; }
   .presentation-intro .presentation-eyebrow { color: #625c70; }
-  .presentation-intro h3 { font-size: clamp(32px, 4vw, 42px); line-height: 1.1; margin: 10px 0 12px; color: #272c43; letter-spacing: -1.5px; }
+  .presentation-intro h2 { font-size: clamp(32px, 4vw, 42px); font-weight: 700; line-height: 1.1; margin: 10px 0 12px; color: #272c43; letter-spacing: -1.5px; }
   .presentation-intro > p:last-child { color: #625c70; font-size: 16px; }
   .career-stage {
     position: relative;
@@ -103,7 +103,7 @@
   .journey-dates > span { float: right; font-size: 18px; }
   .role-screen { position: relative; min-height: 530px; padding: 28px 36px 40px; box-sizing: border-box; pointer-events: none; }
   .role-screen button, .role-screen-content { pointer-events: auto; }
-  .journey-back { border: 1px solid #d0cbc5; border-radius: 999px; background: #fffcf7; padding: 10px 16px; font: inherit; font-size: 14px; color: #272c43; cursor: pointer; transition: background-color 300ms ease; }
+  .journey-back { min-height: 44px; border: 1px solid #d0cbc5; border-radius: 999px; background: #fffcf7; padding: 10px 16px; font: inherit; font-size: 14px; color: #272c43; cursor: pointer; transition: background-color 300ms ease; }
   .journey-back:hover { background: #e9e4dd; }
   .company-navigation { position: absolute; top: 28px; right: 36px; display: flex; align-items: center; gap: 10px; height: 56px; pointer-events: auto; }
   .company-navigation::before { position: absolute; right: 24px; left: 24px; top: 50%; height: 1px; background: #d0cbc5; content: ''; }

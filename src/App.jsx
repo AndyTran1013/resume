@@ -44,8 +44,10 @@ function App() {
   const [expandedRoleId, setExpandedRoleId] = useState(null)
   const [expandedProjectId, setExpandedProjectId] = useState(null)
   const [isPresentationDetail, setIsPresentationDetail] = useState(false)
+  const [chapterOpen, setChapterOpen] = useState(false)
   const careerDetailVisible = isPresentationDetail && location.pathname === '/career'
   const shellRef = useRef(null)
+  const navRef = useRef(null)
   const stopSectionScroll = useRef(null)
   const isInitialRoute = useRef(true)
   const currentPath = useRef(location.pathname)
@@ -62,12 +64,29 @@ function App() {
   const quietTimer = useRef(null)
   const gesture = useRef({ direction: 0, amount: 0, lastAt: -Infinity })
 
-  const enterSection = useCallback((targetId, { instant = false, focus = true, landing = 'start', onComplete, onStop } = {}) => {
+  const cancelSectionScroll = useCallback(() => {
+    window.cancelAnimationFrame(pendingRouteFrame.current)
+    sectionScrollId.current += 1
+    stopSectionScroll.current?.()
+    programmaticScroll.current = false
+    transitioning.current = false
+    wheelLocked.current = false
+  }, [])
+
+  const enterSection = useCallback((targetId, { instant = false, focus = true, landing = 'start', reveal, onComplete, onStop } = {}) => {
     const target = document.getElementById(targetId)
     if (!target) return
 
-    const destination = () => target.getBoundingClientRect().top + window.scrollY
-      + (landing === 'end' ? Math.max(0, target.getBoundingClientRect().height - window.innerHeight) : 0)
+    const startingFocus = document.activeElement
+    const destination = () => {
+      if (reveal?.isConnected) {
+        const { top } = reveal.getBoundingClientRect()
+        const inset = (navRef.current?.offsetHeight ?? 0) + 12
+        return top >= inset && top <= window.innerHeight - 44 ? window.scrollY : window.scrollY + top - inset
+      }
+      const bounds = target.getBoundingClientRect()
+      return bounds.top + window.scrollY + (landing === 'end' ? Math.max(0, bounds.height - window.innerHeight) : 0)
+    }
     const scrollId = ++sectionScrollId.current
     stopSectionScroll.current?.()
     programmaticScroll.current = true
@@ -79,7 +98,7 @@ function App() {
       onComplete: () => {
         if (scrollId !== sectionScrollId.current) return
         programmaticScroll.current = false
-        if (focus) target.focus({ preventScroll: true })
+        if (focus && document.activeElement === startingFocus) target.focus({ preventScroll: true })
         onComplete?.()
       },
       onStop: () => {
@@ -106,8 +125,9 @@ function App() {
     }, remaining)
   }, [])
 
-  const moveToSection = useCallback((path, { commit = false, replace = false, instant = false, focus = true, landing = 'start' } = {}) => {
+  const moveToSection = useCallback((path, { commit = false, instant = false, focus = true, landing = 'start', reveal } = {}) => {
     if (!routeTargets[path]) return
+    window.cancelAnimationFrame(pendingRouteFrame.current)
     const presentationMode = usesPresentationControls()
     const shouldCommit = commit && routePath.current !== path
     const id = ++transitionId.current
@@ -116,27 +136,22 @@ function App() {
     gesture.current = { direction: 0, amount: 0, lastAt: -Infinity }
     currentPath.current = path
 
-    // Compact navigation commits at the tap; touch input can interrupt its short scroll.
-    if (shouldCommit && !presentationMode) {
+    if (shouldCommit) {
       pendingScrollRoute.current = path
       routePath.current = path
-      navigate(path, { replace })
+      navigate(path)
     }
 
     enterSection(routeTargets[path], {
       instant,
       focus,
       landing,
+      reveal,
       onComplete: () => {
         if (id !== transitionId.current) return
         transitioning.current = false
         if (presentationMode) releaseWhenQuiet()
         else wheelLocked.current = false
-        if (shouldCommit && presentationMode) {
-          pendingScrollRoute.current = path
-          routePath.current = path
-          flushSync(() => navigate(path, { replace }))
-        }
       },
       onStop: () => {
         if (id !== transitionId.current) return
@@ -157,15 +172,14 @@ function App() {
     const previousRestoration = window.history.scrollRestoration
     window.history.scrollRestoration = 'manual'
     return () => {
-      stopSectionScroll.current?.()
-      window.cancelAnimationFrame(pendingRouteFrame.current)
+      cancelSectionScroll()
       window.clearTimeout(quietTimer.current)
       window.history.scrollRestoration = previousRestoration
     }
-  }, [])
+  }, [cancelSectionScroll])
 
   useLayoutEffect(() => {
-    const nav = shellRef.current?.querySelector('.site-navigation')
+    const nav = navRef.current
     if (!nav) return
     const updateHeight = () => shellRef.current?.style.setProperty('--site-nav-height', `${nav.getBoundingClientRect().height}px`)
     const observer = new ResizeObserver(updateHeight)
@@ -183,33 +197,23 @@ function App() {
     if (routeKey === handledRouteKey.current) return
     handledRouteKey.current = routeKey
     window.cancelAnimationFrame(pendingRouteFrame.current)
-
     const fromScroll = pendingScrollRoute.current === location.pathname
     pendingScrollRoute.current = null
-    const previousPath = currentPath.current
     currentPath.current = location.pathname
     routePath.current = location.pathname
     const resetProjects = !fromScroll && location.pathname !== '/projects' && expandedProjectId !== null
     if (resetProjects) setExpandedProjectId(null)
     if (!fromScroll) {
-      const previousIndex = siteRoutes.findIndex(({ path }) => path === previousPath)
-      const targetIndex = siteRoutes.findIndex(({ path }) => path === location.pathname)
-      const options = {
-        instant: isInitialRoute.current,
-        focus: !isInitialRoute.current,
-        landing: usesPresentationControls() && !isInitialRoute.current && targetIndex < previousIndex ? 'end' : 'start',
-      }
+      const options = { instant: true, focus: !isInitialRoute.current }
       if (resetProjects) {
-        pendingRouteFrame.current = window.requestAnimationFrame(() => {
-          pendingRouteFrame.current = null
-          moveToSection(location.pathname, options)
-        })
+        cancelSectionScroll()
+        pendingRouteFrame.current = window.requestAnimationFrame(() => moveToSection(location.pathname, options))
       } else {
         moveToSection(location.pathname, options)
       }
     }
     isInitialRoute.current = false
-  }, [location.pathname, location.key, expandedProjectId, moveToSection])
+  }, [location.pathname, location.key, expandedProjectId, cancelSectionScroll, moveToSection])
 
   useEffect(() => {
     let frame = null
@@ -268,7 +272,7 @@ function App() {
     }
 
     function handleWheel(event) {
-      if (!media.matches || isPresentationDetail || event.ctrlKey) return
+      if (!media.matches || isPresentationDetail || event.defaultPrevented || event.ctrlKey || Math.abs(event.deltaX) > Math.abs(event.deltaY)) return
       const delta = wheelPixels(event)
       if (!delta) return
       event.preventDefault()
@@ -281,8 +285,9 @@ function App() {
     }
 
     function handleKey(event) {
-      if (!media.matches || isPresentationDetail || event.altKey || event.ctrlKey || event.metaKey) return
-      if (event.target instanceof Element && event.target.closest('input, textarea, select, button, [contenteditable], [role="tab"]')) return
+      if (!media.matches || isPresentationDetail || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return
+      if (event.target instanceof Element && event.target.closest('input, textarea, select, [contenteditable], [role="tab"]')) return
+      if (event.key === ' ' && event.target instanceof Element && event.target.closest('button, [role="button"]')) return
       const direction = event.key === 'PageDown' || event.key === 'ArrowDown' || event.key === ' ' && !event.shiftKey ? 1
         : event.key === 'PageUp' || event.key === 'ArrowUp' || event.key === ' ' && event.shiftKey ? -1 : 0
       if (!direction) return
@@ -292,9 +297,17 @@ function App() {
       moveWithinSection(direction * distance, true)
     }
 
+    function handleLayoutChange() {
+      if (media.matches) return
+      if (transitioning.current) moveToSection(currentPath.current, { instant: true, focus: false })
+      else wheelLocked.current = false
+    }
+
+    media.addEventListener('change', handleLayoutChange)
     window.addEventListener('wheel', handleWheel, { passive: false })
     window.addEventListener('keydown', handleKey)
     return () => {
+      media.removeEventListener('change', handleLayoutChange)
       window.removeEventListener('wheel', handleWheel)
       window.removeEventListener('keydown', handleKey)
     }
@@ -303,104 +316,124 @@ function App() {
   function handleRouteNavigation(event, path) {
     if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
     event.preventDefault()
-    window.cancelAnimationFrame(pendingRouteFrame.current)
     if (path !== '/projects' && expandedProjectId !== null) setExpandedProjectId(null)
-    moveToSection(path, { commit: path !== routePath.current })
+    moveToSection(path, { commit: true })
   }
 
-  function handleProjectToggle(id) {
-    setExpandedProjectId((currentId) => currentId === id ? null : id)
+  function handleProjectToggle(id, trigger) {
+    const closing = expandedProjectId === id
+    const restoreFocus = document.activeElement === trigger
+    cancelSectionScroll()
+    flushSync(() => setExpandedProjectId(closing ? null : id))
+    if (restoreFocus) trigger.focus({ preventScroll: true })
+    moveToSection('/projects', { commit: true, instant: true, focus: false, reveal: closing ? trigger : undefined })
+  }
+
+  function handleChapterToggle() {
+    cancelSectionScroll()
+    flushSync(() => setChapterOpen((open) => !open))
+    moveToSection('/about', { commit: true, instant: true, focus: false })
+  }
+
+  const handleCareerDetailChange = useCallback((open) => {
+    if (open) {
+      cancelSectionScroll()
+      currentPath.current = '/career'
+      if (routePath.current !== '/career') {
+        pendingScrollRoute.current = '/career'
+        routePath.current = '/career'
+        navigate('/career')
+      }
+    }
+    setIsPresentationDetail(open)
+  }, [cancelSectionScroll, navigate])
+
+  const returnToCareer = useCallback((origin) => {
+    const scrollId = sectionScrollId.current
+    window.requestAnimationFrame(() => {
+      if (sectionScrollId.current !== scrollId || routePath.current !== '/career') return
+      enterSection('career-heading', { instant: true, focus: !origin })
+      origin?.focus()
+    })
+  }, [enterSection])
+
+  function skipToContent(event) {
+    event.preventDefault()
+    if (!careerDetailVisible) moveToSection(currentPath.current, { instant: true })
   }
 
   return (
     <div ref={shellRef} className={`site-shell site-shell--career-presentation${careerDetailVisible ? ' site-shell--career-detail' : ''}`}>
-      <SiteNav onNavigate={handleRouteNavigation} hidden={isPresentationDetail} />
-      <section id="center" tabIndex={-1}>
-        <div className="home-art" aria-hidden="true">
-          <span className="home-orbit home-orbit--blue"><span /><span /></span>
-          <span className="home-orbit home-orbit--rose"><span /><span /></span>
-          <span className="home-orbit home-orbit--yellow"><span /><span /></span>
-          <svg viewBox="0 0 1000 500" preserveAspectRatio="none">
-            <path d="M 40 350 C 210 120 360 430 535 240 S 790 55 965 185" />
-          </svg>
-          <span className="home-star">✳</span>
-          <span className="home-spark">✧</span>
-        </div>
+      <a className="skip-link" href={`#${routeTargets[location.pathname]}`} hidden={careerDetailVisible} onClick={skipToContent}>Skip to content</a>
+      <SiteNav ref={navRef} onNavigate={handleRouteNavigation} hidden={careerDetailVisible} />
+      <main className="site-main">
+        <section id="center" tabIndex={-1} aria-labelledby="home-title">
+          <div className="home-art" aria-hidden="true">
+            <span className="home-orbit home-orbit--blue"><span /><span /></span>
+            <span className="home-orbit home-orbit--rose"><span /><span /></span>
+            <span className="home-orbit home-orbit--yellow"><span /><span /></span>
+            <svg viewBox="0 0 1000 500" preserveAspectRatio="none">
+              <path d="M 40 350 C 210 120 360 430 535 240 S 790 55 965 185" />
+            </svg>
+            <span className="home-star">✳</span>
+            <span className="home-spark">✧</span>
+          </div>
 
-        <div className="intro">
-          <p className="intro-eyebrow">Banking · Risk · Analytics</p>
-          <h1>Andy Tran</h1>
+          <div className="intro">
+            <p className="intro-eyebrow">Banking · Risk · Analytics</p>
+            <h1 id="home-title">Andy Tran</h1>
+            <p className="intro-lede">
+              Risk and analytics leader with a focus on data, automation, and practical tools.
+            </p>
+            <p>Exploring opportunities in data analytics and automation.</p>
+            <Link className="explore-link" to="/career" onClick={(event) => handleRouteNavigation(event, '/career')}>
+              Explore my career
+            </Link>
+          </div>
+        </section>
 
-          <p className="intro-lede">
-            Risk and analytics leader with a focus on data, automation, and practical tools.
-          </p>
-          <p>
-            Exploring opportunities in data analytics and automation.
-          </p>
-          
-          <Link
-            className="explore-link"
-            to="/career"
-            onClick={(event) => handleRouteNavigation(event, '/career')}
-          >
-            Explore my career
-          </Link>
+        <section
+          id="career-heading"
+          className={`career career--career-presentation${careerDetailVisible ? ' career--detail' : ''}`}
+          tabIndex={-1}
+          aria-label="Career"
+        >
+          <CareerPresentation
+            roles={careerRoles}
+            routeActive={location.pathname === '/career'}
+            onDetailChange={handleCareerDetailChange}
+            onReturnToCareer={returnToCareer}
+          />
 
-        </div>
-      </section>
+          <header className="compact-career-intro"><h2>Career</h2></header>
+          <ol className="career-timeline" role="list">
+            {careerRoles.map((role) => (
+              <li className="timeline-item" key={role.id}>
+                <CareerCard
+                  role={role}
+                  isExpanded={expandedRoleId === role.id}
+                  onToggle={() => setExpandedRoleId((previousId) => previousId === role.id ? null : role.id)}
+                />
+              </li>
+            ))}
+          </ol>
+        </section>
 
-      <section
-        id="career-heading"
-        className={`career career--career-presentation${isPresentationDetail ? ' career--detail' : ''}`}
-        tabIndex={-1}
-        aria-label="Career"
-      >
-        <CareerPresentation
-          roles={careerRoles}
-          routeActive={location.pathname === '/career'}
-          onDetailChange={setIsPresentationDetail}
-          onReturnToCareer={() => window.requestAnimationFrame(() => {
-            if (routePath.current === '/career') enterSection('career-heading', { instant: true })
-          })}
-        />
+        <section id="projects" className="projects-page" tabIndex={-1} aria-label="Projects">
+          <ProjectGallery expandedProjectId={expandedProjectId} onToggleProject={handleProjectToggle} />
+        </section>
 
-      <ol className="career-timeline">
-        {careerRoles.map((role) => (
-          <li className="timeline-item" key={role.id}>
-            <CareerCard
-              role={role}
-              isExpanded={expandedRoleId === role.id}
-              onToggle={() =>
-                setExpandedRoleId((previousId) =>
-                  previousId === role.id ? null : role.id
-                )
-              }
-            />
-          </li>
-        ))}
-      </ol>
+        <section id="about" className="about-page" tabIndex={-1} aria-label="About">
+          <div className="about-page-art" aria-hidden="true">
+            <span className="home-orbit home-orbit--blue about-page-orbit about-page-orbit--large"><span /><span /></span>
+            <span className="home-orbit home-orbit--rose about-page-orbit about-page-orbit--small"><span /><span /></span>
+          </div>
+          <AboutChapters chapterOpen={chapterOpen} onToggle={handleChapterToggle} />
+        </section>
 
-      </section>
-
-      <section id="projects" className="projects-page" tabIndex={-1} aria-labelledby="projects-title">
-        <ProjectGallery expandedProjectId={expandedProjectId} onToggleProject={handleProjectToggle} />
-      </section>
-
-      <section id="about" className="about-page" tabIndex={-1} aria-label="About">
-        <div className="about-page-art" aria-hidden="true">
-          <span className="home-orbit home-orbit--blue about-page-orbit about-page-orbit--large"><span /><span /></span>
-          <span className="home-orbit home-orbit--rose about-page-orbit about-page-orbit--small"><span /><span /></span>
-        </div>
-        <AboutChapters />
-      </section>
-
-      
-      <div className="ticks"></div>
-
-      
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
+        <div className="ticks" aria-hidden="true" />
+        <div id="spacer" aria-hidden="true" />
+      </main>
     </div>
   )
 }

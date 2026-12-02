@@ -14,7 +14,23 @@
 }
 
 .site-shell { --site-nav-height: 62px; }
-.site-shell > :is(#career-heading, #projects, #about) { padding-top: var(--site-nav-height); }
+.site-main > :is(#career-heading, #projects, #about) { padding-top: var(--site-nav-height); }
+.site-main :is(a, button, [tabindex]) { scroll-margin-top: calc(var(--site-nav-height) + 12px); }
+.site-main > section:focus-visible { outline: 3px solid #6246a6; outline-offset: -3px; }
+
+.skip-link {
+  position: fixed;
+  top: 8px;
+  left: var(--page-gutter);
+  z-index: 12;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  transform: translateY(calc(-100% - 16px));
+}
+
+.skip-link:focus { transform: none; outline: 3px solid #6246a6; }
 
 .home-art {
   position: absolute;
@@ -202,8 +218,11 @@
 }
 
 .career {
-  padding: 64px 24px;
+  padding: 0 var(--page-gutter) 64px;
 }
+
+.compact-career-intro { max-width: var(--content-max); padding-top: var(--section-intro-top); text-align: left; }
+.compact-career-intro h2 { margin: 0; font-size: clamp(32px, 4vw, 42px); font-weight: 700; line-height: 1.1; letter-spacing: -1.5px; }
 
 .career-entry {
   max-width: 720px;
@@ -251,16 +270,10 @@
   outline-offset: 4px;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .career-toggle {
-    transition: none;
-  }
-}
-
 .career-timeline {
   list-style: none;
-  max-width: 760px;
-  margin: 32px auto 0;
+  max-width: var(--content-max);
+  margin: 24px 0 0;
   padding: 0 0 0 24px;
   box-sizing: border-box;
   border-left: 2px solid var(--border);
@@ -422,7 +435,7 @@
   }
 
   .career {
-    padding: 40px 16px;
+    padding-bottom: 40px;
   }
 
   .career-timeline {
@@ -455,6 +468,11 @@
   .career-detail-section ul {
     padding-left: 20px;
   }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .explore-link, .career-toggle { transition: none; }
+  .explore-link:hover { transform: none; }
 }
 
 /* Long job titles get their own row on the narrowest screens. */

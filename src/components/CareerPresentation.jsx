@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { usePresentationLayout } from '../responsive'
 import { scrollWindowTo } from '../utils/scrollWindowTo'
@@ -29,54 +29,54 @@ export default function CareerPresentation({ roles, routeActive, onDetailChange,
   const origin = useRef(null)
   const roleSections = useRef({})
   const pendingRoleId = useRef(null)
-  const returningToOverview = useRef(false)
+  const pendingOpenFocus = useRef(false)
   const transition = { duration: reduceMotion ? 0 : circleTransitionDuration, ease: [0.76, 0, 0.24, 1] }
 
   useEffect(() => {
     if ((routeActive && presentationLayout) || !selectedId) return undefined
     const frame = window.requestAnimationFrame(() => {
       pendingRoleId.current = null
-      returningToOverview.current = true
       setOpeningFromOverview(false)
       setSelectedId(null)
       onDetailChange(false)
+      if (routeActive) onReturnToCareer(null)
     })
     return () => window.cancelAnimationFrame(frame)
-  }, [routeActive, presentationLayout, selectedId, onDetailChange])
+  }, [routeActive, presentationLayout, selectedId, onDetailChange, onReturnToCareer])
 
-  useEffect(() => {
-    if (selectedId) heading.current?.focus({ preventScroll: true })
-    else if (returningToOverview.current) returningToOverview.current = false
-    else origin.current?.focus({ preventScroll: true })
+  useLayoutEffect(() => {
+    if (selectedId && pendingOpenFocus.current) {
+      pendingOpenFocus.current = false
+      heading.current?.focus({ preventScroll: true })
+    }
   }, [selectedId])
 
   useEffect(() => {
     const targetId = pendingRoleId.current
     if (!targetId) return undefined
 
+    const startingFocus = document.activeElement
     let stopScroll
     const delay = window.setTimeout(() => {
+      pendingRoleId.current = null
       const target = roleSections.current[targetId]
-      if (!target) return
+      if (!target || document.activeElement !== startingFocus) return
 
       const targetHeading = target.querySelector('h3')
       const headingBounds = targetHeading?.getBoundingClientRect()
-      if (headingBounds && headingBounds.top >= 24
+      if (headingBounds && headingBounds.top >= 100
         && headingBounds.bottom <= window.innerHeight * 0.55) {
         targetHeading.focus({ preventScroll: true })
-        pendingRoleId.current = null
         return
       }
 
-      const destination = target.getBoundingClientRect().top + window.scrollY - 24
+      const destination = target.getBoundingClientRect().top + window.scrollY - 100
       stopScroll = scrollWindowTo(destination, {
         duration: 0.9,
         instant: reduceMotion,
         onComplete: () => {
-          targetHeading?.focus({ preventScroll: true })
-          pendingRoleId.current = null
+          if (document.activeElement === startingFocus) targetHeading?.focus({ preventScroll: true })
         },
-        onStop: () => { pendingRoleId.current = null },
       })
     }, reduceMotion ? 0 : (circleTransitionDuration + detailTextDuration) * 1000)
 
@@ -88,6 +88,7 @@ export default function CareerPresentation({ roles, routeActive, onDetailChange,
 
   function openRole(role, event) {
     origin.current = event.currentTarget
+    pendingOpenFocus.current = true
     pendingRoleId.current = roles.filter((item) => item.company === role.company).length > 1 ? role.id : null
     setOpeningFromOverview(true)
     setTravelDirection(1)
@@ -97,6 +98,7 @@ export default function CareerPresentation({ roles, routeActive, onDetailChange,
 
   function openCompany(companyName, event) {
     origin.current = event.currentTarget
+    pendingOpenFocus.current = true
     pendingRoleId.current = null
     setOpeningFromOverview(true)
     setTravelDirection(1)
@@ -117,10 +119,9 @@ export default function CareerPresentation({ roles, routeActive, onDetailChange,
   function closeDetail() {
     pendingRoleId.current = null
     setOpeningFromOverview(false)
-    returningToOverview.current = true
     setSelectedId(null)
     onDetailChange(false)
-    onReturnToCareer()
+    onReturnToCareer(origin.current)
   }
 
   return (
@@ -138,7 +139,7 @@ export default function CareerPresentation({ roles, routeActive, onDetailChange,
         inert={Boolean(selected)}
       >
         <p className="presentation-eyebrow">A little curiosity. A lot of data.</p>
-        <h3>Connecting the dots</h3>
+        <h2>Connecting the dots</h2>
         <p>My career in banking, analytics, and making things work better. Pick a role to explore.</p>
       </motion.div>
 

@@ -29,6 +29,7 @@ function CareerCard({ role, isExpanded, onToggle }) {
       <button
         className="career-toggle"
         type="button"
+        aria-label={`${isExpanded ? 'Hide' : 'Show'} details for ${role.title}`}
         aria-expanded={isExpanded}
         aria-controls={detailsId}
         onClick={onToggle}
