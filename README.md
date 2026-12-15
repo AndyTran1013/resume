@@ -24,6 +24,23 @@ npm run lint
 npm test
 ```
 
+## Code layout
+
+Each section in `src/sections` stays mounted so visitors can scroll between sections. React Router tracks the active section and the optional `?detail=` selection. The navigation hooks in `src/hooks` coordinate history, focus, scrolling, and desktop gestures.
+
+Section content lives in `src/data`. The project gallery measures the cards before React changes their order, then passes those measurements to `src/utils/projectAnimations.js` to animate them into place.
+
+## Browser regression tests
+
+Install the Playwright browsers once after `npm ci`, then run the tests against a fresh production build.
+
+```sh
+npx playwright install chromium firefox webkit
+npm run test:e2e
+```
+
+The suite checks section navigation, detail history, keyboard focus, project transitions, reduced motion, and touch layouts. It starts and stops its own local preview.
+
 ## Production preview and deployment
 
 ```sh

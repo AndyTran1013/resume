@@ -15,6 +15,9 @@
   --pastel-rose: #ffd5df;
   --pastel-yellow: #f8e5a0;
   --warm-accent: #ca6b39;
+  --focus-ring: #6246a6;
+  --card-border: #dedbd5;
+  --hover-surface: #f2eae0;
 
   /* Existing components still use these semantic aliases. */
   --text: var(--muted);

@@ -8,39 +8,36 @@ const pathWidth = 520
 const pathHeight = 480
 
 function ChapterDetails({ chapter }) {
-  if (chapter.id === 'education') {
-    return <>
-      <h2>University of Toronto</h2>
-      <p className="about-chapter-lede">Bachelor of Commerce with Distinction</p>
-      <div className="about-chapter-rule" />
-      <dl className="about-education-facts">
-        <div><dt>Focus</dt><dd>Finance &amp; Economics Specialist, Rotman Commerce</dd></div>
-        <div><dt>Years</dt><dd>2011–2015</dd></div>
-      </dl>
+  return (
+    <>
+      <h2>{chapter.title}</h2>
+      <p className="about-chapter-lede">{chapter.lede}</p>
+      {chapter.facts && (
+        <>
+          <div className="about-chapter-rule" />
+          <dl className="about-education-facts">
+            {chapter.facts.map(({ label, value }) => (
+              <div key={label}><dt>{label}</dt><dd>{value}</dd></div>
+            ))}
+          </dl>
+        </>
+      )}
+      {chapter.interests && (
+        <ul className="about-interest-list" aria-label="Interests">
+          {chapter.interests.map((interest, index) => (
+            <li key={interest}><span>{String(index + 1).padStart(2, '0')}</span>{interest}</li>
+          ))}
+        </ul>
+      )}
+      {chapter.projects && (
+        <ul className="about-working-list" aria-label="Current interests and projects">
+          {chapter.projects.map(({ title, description }) => (
+            <li key={title}><h3>{title}</h3><p>{description}</p></li>
+          ))}
+        </ul>
+      )}
     </>
-  }
-
-  if (chapter.id === 'interests') {
-    return <>
-      <h2>Outside the office</h2>
-      <p className="about-chapter-lede">I enjoy staying active, exploring new places, and finding new things to learn.</p>
-      <ul className="about-interest-list" aria-label="Interests">
-        {['Badminton', 'Climbing', 'Skiing', 'Motorcycles', 'Travel'].map((interest, index) => (
-          <li key={interest}><span>{String(index + 1).padStart(2, '0')}</span>{interest}</li>
-        ))}
-      </ul>
-    </>
-  }
-
-  return <>
-    <h2>What I’m working on</h2>
-    <p className="about-chapter-lede">Outside of work, I enjoy experimenting with technology and building things that make everyday life a little easier.</p>
-    <ul className="about-working-list" aria-label="Current interests and projects">
-      <li><h3>Personal finance tools</h3><p>Developing a more practical way to manage and understand my finances.</p></li>
-      <li><h3>Home technology</h3><p>Experimenting with TRMNL displays, self-hosting, and NAS infrastructure.</p></li>
-      <li><h3>Programming &amp; automation</h3><p>Exploring Python, automation, and AI-assisted software development through personal projects.</p></li>
-    </ul>
-  </>
+  )
 }
 
 function ChapterCopy({ ref, chapter, reduceMotion, children }) {

@@ -1,0 +1,223 @@
+.career {
+  padding: 0 var(--page-gutter) 64px;
+}
+
+.compact-career-intro { max-width: var(--content-max); padding-top: var(--section-intro-top); text-align: left; }
+.compact-career-intro h2 { margin: 0; font-size: clamp(32px, 4vw, 42px); font-weight: 700; line-height: 1.1; letter-spacing: -1.5px; }
+
+.career-entry {
+  max-width: 720px;
+  margin: 32px auto 0;
+  padding: 24px;
+  box-sizing: border-box;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  text-align: left;
+}
+
+.career-entry h3 {
+  margin: 0 0 12px;
+  color: var(--text-h);
+}
+
+.career-entry p + p {
+  margin-top: 8px;
+}
+.career-entry .career-summary {
+  line-height: 1.6;
+  margin-top: 16px;
+}
+
+.career-toggle {
+  margin-top: 16px;
+  padding: 10px 16px;
+  min-height: 44px;
+  border: 1px solid currentColor;
+  border-radius: 8px;
+  font: inherit;
+  color: var(--text-h);
+  background-color: var(--bg);
+  cursor: pointer;
+  transition: background-color 300ms ease;
+}
+
+.career-toggle:hover,
+.career-toggle[aria-expanded="true"] {
+  background-color: var(--accent-bg);
+}
+
+.career-toggle:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 4px;
+}
+
+.career-timeline {
+  list-style: none;
+  max-width: var(--content-max);
+  margin: 24px 0 0;
+  padding: 0 0 0 24px;
+  box-sizing: border-box;
+  border-left: 2px solid var(--border);
+  border-image: linear-gradient(var(--pastel-blue), var(--pastel-rose), var(--pastel-yellow)) 1;
+  text-align: left;
+}
+
+.timeline-item {
+  position: relative;
+}
+
+.timeline-item + .timeline-item {
+  margin-top: 24px;
+}
+
+.timeline-item::before {
+  content: '';
+  position: absolute;
+  left: -31px;
+  top: 51px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  box-sizing: border-box;
+  border: 2px solid var(--company-ring, var(--border));
+  background-color: var(--company-tint, var(--pastel-blue));
+}
+
+.career-timeline .career-entry {
+  max-width: none;
+  margin: 0;
+}
+
+.company-mark {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  padding: 0;
+  border-radius: 12px;
+  background-color: var(--surface);
+  color: var(--text-h);
+  font-size: 14px;
+  font-weight: 700;
+  border: 1px solid var(--company-ring, var(--border));
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.company-mark:hover {
+  border-color: currentColor;
+}
+
+.company-mark img {
+  display: block;
+  width: 67%;
+  height: 67%;
+  object-fit: contain;
+}
+
+.company-mark:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 4px;
+}
+
+.career-heading {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.career-heading .company-mark {
+  flex-shrink: 0;
+}
+
+.career-heading h3 {
+  margin: 0;
+}
+
+.career-detail-section,
+.career-skills {
+  margin-top: 24px;
+}
+
+.career-detail-section h4,
+.career-skills h4 {
+  margin: 0 0 12px;
+  color: var(--text-h);
+}
+
+.career-detail-section ul {
+  margin: 0;
+  padding-left: 24px;
+  line-height: 1.6;
+}
+
+.career-detail-section li + li {
+  margin-top: 8px;
+}
+
+.skill-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.skill-list li {
+  padding: 6px 10px;
+  border-radius: 8px;
+  background-color: var(--accent-bg);
+  color: var(--text-h);
+  font-size: 14px;
+}
+
+@media (max-width: 600px) {
+  .career {
+    padding-bottom: 40px;
+  }
+
+  .career-timeline {
+    padding-left: 16px;
+  }
+
+  .timeline-item::before {
+    left: -23px;
+    top: 35px;
+  }
+
+  .career-entry {
+    padding: 16px;
+  }
+
+  .career-heading {
+    gap: 12px;
+  }
+
+  .career-heading h3 {
+    font-size: 18px;
+    line-height: 1.4;
+  }
+
+  .company-mark {
+    width: 48px;
+    height: 48px;
+  }
+
+  .career-detail-section ul {
+    padding-left: 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .career-toggle { transition: none; }
+}
+
+/* Long job titles get their own row on the narrowest screens. */
+@media (max-width: 400px) {
+  .career-heading {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

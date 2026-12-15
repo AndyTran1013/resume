@@ -51,7 +51,7 @@
 }
 
 .site-navigation a:hover { background: #ffffff80; color: var(--ink); }
-.site-navigation a:focus-visible { outline: 3px solid #6246a6; outline-offset: 3px; }
+.site-navigation a:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 3px; }
 .site-navigation a[aria-current='page'] { background: var(--surface); border-color: var(--line); color: var(--ink); }
 
 .site-navigation .site-profile-link {

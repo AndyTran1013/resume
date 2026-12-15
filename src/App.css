@@ -1,22 +1,7 @@
-
-#center {
-  position: relative;
-  isolation: isolate;
-  min-height: 100svh;
-  box-sizing: border-box;
-  padding: max(96px, calc(var(--site-nav-height) + 24px)) var(--page-gutter) 64px;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: flex-start;
-  color: #625c70;
-  background: transparent;
-}
-
 .site-shell { --site-nav-height: 62px; }
 .site-main > :is(#career-heading, #projects, #about) { padding-top: var(--site-nav-height); }
 .site-main > section :is(a, button, [tabindex]) { scroll-margin-top: calc(var(--site-nav-height) + 12px); }
-.site-main > section:focus-visible { outline: 3px solid #6246a6; outline-offset: -3px; }
+.site-main > section:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: -3px; }
 
 .skip-link {
   position: fixed;
@@ -30,28 +15,7 @@
   transform: translateY(calc(-100% - 16px));
 }
 
-.skip-link:focus { transform: none; outline: 3px solid #6246a6; }
-
-.home-art {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-}
-
-.home-art > svg {
-  position: absolute;
-  inset: 13% 0 auto;
-  width: 100%;
-  height: 52%;
-}
-
-.home-art path {
-  fill: none;
-  stroke: #aaa0a3;
-  stroke-width: 2;
-  stroke-dasharray: 5 9;
-}
+.skip-link:focus { transform: none; outline: 3px solid var(--focus-ring); }
 
 .home-orbit {
   position: absolute;
@@ -77,7 +41,7 @@
   left: -120px;
   width: 390px;
   height: 390px;
-  background: #c5eaff;
+  background: var(--pastel-blue);
 }
 
 .home-orbit--blue > span:last-child { border-color: #78bee8; }
@@ -87,7 +51,7 @@
   right: 7%;
   width: 170px;
   height: 170px;
-  background: #ffd5df;
+  background: var(--pastel-rose);
 }
 
 .home-orbit--rose > span:last-child { border-color: #ec96a9; }
@@ -97,30 +61,10 @@
   bottom: -220px;
   width: 470px;
   height: 470px;
-  background: #f8e5a0;
+  background: var(--pastel-yellow);
 }
 
 .home-orbit--yellow > span:last-child { border-color: #e9cc6f; }
-
-.home-star,
-.home-spark {
-  position: absolute;
-  line-height: 1;
-}
-
-.home-star {
-  top: 26%;
-  left: 39%;
-  color: #ca6b39;
-  font-size: 52px;
-}
-
-.home-spark {
-  right: 28%;
-  bottom: 19%;
-  color: #7670b3;
-  font-size: 46px;
-}
 
 #spacer {
   height: 88px;
@@ -152,345 +96,25 @@
   }
 }
 
-.intro {
+.projects-page,
+.about-page {
   position: relative;
-  z-index: 1;
-  width: min(var(--reading-max), 100%);
-  padding: 0;
-  text-align: left;
-}
-
-.intro-eyebrow {
-  color: #625c70;
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 1.5px;
-  text-transform: uppercase;
-}
-
-.intro h1 {
-  margin: 18px 0 24px;
-  color: #272c43;
-  font-size: clamp(58px, 8vw, 92px);
-  font-weight: 650;
-  line-height: 0.95;
-  letter-spacing: -4px;
-}
-
-.intro h1 span { color: #ca6b39; }
-
-.intro-lede {
-  max-width: 660px;
-  color: #272c43;
-  font-size: clamp(20px, 2.2vw, 28px);
-  line-height: 1.35;
-  text-wrap: balance;
-}
-
-.explore-link {
-  display: inline-block;
-  margin-top: 30px;
-  padding: 12px 20px;
-  border: 1px solid #d0cbc5;
-  border-radius: 999px;
-  color: #272c43;
-  background: #fffcf7;
-  box-shadow: 0 8px 24px #303a5014;
-  font-weight: 600;
-  text-decoration: none;
-  transition: background-color 300ms ease, box-shadow 300ms ease, transform 300ms ease;
-}
-
-.explore-link::after { margin-left: 10px; content: '↓'; }
-
-.explore-link:hover {
-  background: #fff;
-  box-shadow: 0 10px 30px #303a5024;
-  transform: translateY(-2px);
-}
-
-.explore-link:focus-visible {
-  outline: 3px solid currentColor;
-  outline-offset: 4px;
-}
-
-.intro p + p {
-  margin-top: 14px;
-}
-
-.career {
-  padding: 0 var(--page-gutter) 64px;
-}
-
-.compact-career-intro { max-width: var(--content-max); padding-top: var(--section-intro-top); text-align: left; }
-.compact-career-intro h2 { margin: 0; font-size: clamp(32px, 4vw, 42px); font-weight: 700; line-height: 1.1; letter-spacing: -1.5px; }
-
-.career-entry {
-  max-width: 720px;
-  margin: 32px auto 0;
-  padding: 24px;
+  min-height: 100svh;
   box-sizing: border-box;
-  border: 1px solid var(--border);
-  border-radius: 12px;
+  padding: 0 0 80px;
+  overflow: clip;
+  color: var(--ink);
+  background: var(--canvas);
   text-align: left;
+  isolation: isolate;
 }
 
-.career-entry h3 {
-  margin: 0 0 12px;
-  color: var(--text-h);
-}
-
-.career-entry p + p {
-  margin-top: 8px;
-}
-.career-entry .career-summary {
-  line-height: 1.6;
-  margin-top: 16px;
-}
-
-.career-toggle {
-  margin-top: 16px;
-  padding: 10px 16px;
-  min-height: 44px;
-  border: 1px solid currentColor;
-  border-radius: 8px;
-  font: inherit;
-  color: var(--text-h);
-  background-color: var(--bg);
-  cursor: pointer;
-  transition: background-color 300ms ease;
-}
-
-.career-toggle:hover,
-.career-toggle[aria-expanded="true"] {
-  background-color: var(--accent-bg);
-}
-
-.career-toggle:focus-visible {
-  outline: 3px solid currentColor;
-  outline-offset: 4px;
-}
-
-.career-timeline {
-  list-style: none;
-  max-width: var(--content-max);
-  margin: 24px 0 0;
-  padding: 0 0 0 24px;
-  box-sizing: border-box;
-  border-left: 2px solid var(--border);
-  border-image: linear-gradient(var(--pastel-blue), var(--pastel-rose), var(--pastel-yellow)) 1;
-  text-align: left;
-}
-
-.timeline-item {
-  position: relative;
-}
-
-.timeline-item + .timeline-item {
-  margin-top: 24px;
-}
-
-.timeline-item::before {
-  content: '';
+.projects-page::before,
+.about-page::before {
   position: absolute;
-  left: -31px;
-  top: 51px;
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  box-sizing: border-box;
-  border: 2px solid var(--company-ring, var(--border));
-  background-color: var(--company-tint, var(--pastel-blue));
-}
-
-.career-timeline .career-entry {
-  max-width: none;
-  margin: 0;
-}
-
-.company-mark {
-  display: grid;
-  place-items: center;
-  width: 64px;
-  height: 64px;
-  padding: 0;
-  border-radius: 12px;
-  background-color: var(--surface);
-  color: var(--text-h);
-  font-size: 14px;
-  font-weight: 700;
-  border: 1px solid var(--company-ring, var(--border));
-  font-family: inherit;
-  cursor: pointer;
-}
-
-.company-mark:hover {
-  border-color: currentColor;
-}
-
-.company-mark img {
-  display: block;
-  width: 67%;
-  height: 67%;
-  object-fit: contain;
-}
-
-.company-mark:focus-visible {
-  outline: 3px solid currentColor;
-  outline-offset: 4px;
-}
-
-.career-heading {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  margin-bottom: 16px;
-}
-
-.career-heading .company-mark {
-  flex-shrink: 0;
-}
-
-.career-heading h3 {
-  margin: 0;
-}
-
-.career-detail-section,
-.career-skills {
-  margin-top: 24px;
-}
-
-.career-detail-section h4,
-.career-skills h4 {
-  margin: 0 0 12px;
-  color: var(--text-h);
-}
-
-.career-detail-section ul {
-  margin: 0;
-  padding-left: 24px;
-  line-height: 1.6;
-}
-
-.career-detail-section li + li {
-  margin-top: 8px;
-}
-
-.skill-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.skill-list li {
-  padding: 6px 10px;
-  border-radius: 8px;
-  background-color: var(--accent-bg);
-  color: var(--text-h);
-  font-size: 14px;
-}
-
-/* Give the text more room on small screens. */
-@media (max-width: 600px) {
-  #center {
-    padding: max(92px, calc(var(--site-nav-height) + 24px)) var(--page-gutter) 54px;
-  }
-
-  .intro {
-    width: 100%;
-  }
-
-  .intro h1 {
-    font-size: clamp(52px, 18vw, 72px);
-    letter-spacing: -3px;
-  }
-
-  .intro-lede {
-    font-size: 20px;
-  }
-
-  .home-orbit--blue {
-    top: -105px;
-    left: -95px;
-    width: 245px;
-    height: 245px;
-  }
-
-  .home-orbit--rose {
-    top: 19%;
-    right: -55px;
-    width: 125px;
-    height: 125px;
-    opacity: 0.72;
-  }
-
-  .home-orbit--yellow {
-    right: -110px;
-    bottom: -135px;
-    width: 290px;
-    height: 290px;
-  }
-
-  .home-star {
-    top: 23%;
-    left: 71%;
-    font-size: 36px;
-  }
-
-  .home-spark {
-    right: 18%;
-    bottom: 18%;
-    font-size: 34px;
-  }
-
-  .career {
-    padding-bottom: 40px;
-  }
-
-  .career-timeline {
-    padding-left: 16px;
-  }
-
-  .timeline-item::before {
-    left: -23px;
-    top: 35px;
-  }
-
-  .career-entry {
-    padding: 16px;
-  }
-
-  .career-heading {
-    gap: 12px;
-  }
-
-  .career-heading h3 {
-    font-size: 18px;
-    line-height: 1.4;
-  }
-
-  .company-mark {
-    width: 48px;
-    height: 48px;
-  }
-
-  .career-detail-section ul {
-    padding-left: 20px;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .explore-link, .career-toggle { transition: none; }
-  .explore-link:hover { transform: none; }
-}
-
-/* Long job titles get their own row on the narrowest screens. */
-@media (max-width: 400px) {
-  .career-heading {
-    flex-direction: column;
-    align-items: flex-start;
-  }
+  inset: 0;
+  z-index: -1;
+  background-image: radial-gradient(var(--grid-dot) 0.8px, transparent 0.8px);
+  background-size: 12px 12px;
+  content: '';
 }
