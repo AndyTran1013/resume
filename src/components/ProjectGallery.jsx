@@ -3,6 +3,8 @@ import { projects } from '../data/projects'
 import { projectTransitionDuration } from '../responsive'
 import './ProjectGallery.css'
 
+const numberedProjects = projects.map((project, index) => ({ project, index }))
+
 function measureCard(slot) {
   const card = slot.firstElementChild
   return {
@@ -98,7 +100,6 @@ export default class ProjectGallery extends Component {
   render() {
     const { expandedProjectId, onToggleProject, presentationLayout } = this.props
     const featuredProjectId = projects[0].id
-    const numberedProjects = projects.map((project, index) => ({ project, index }))
     const hasPresentedProject = presentationLayout && Boolean(expandedProjectId)
     const displayedProjects = hasPresentedProject
       ? [

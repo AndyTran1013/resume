@@ -1,3 +1,4 @@
+import RoleSections from './RoleSections'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react'
 import { careerCompanies as companies } from '../data/careerCompanies'
@@ -233,16 +234,7 @@ export default function CareerPresentation({ roles, selectedId, onOpen, onClose 
                     <p className="role-screen-dates"><time dateTime={role.startDate}>{role.startLabel}</time> – <time dateTime={role.endDate}>{role.endLabel}</time></p>
                     <p className="role-screen-summary">{role.summary}</p>
                     <div className="role-screen-sections">
-                      {[
-                        ['Responsibilities', role.responsibilities],
-                        ['Achievements', role.achievements],
-                        ['Relevant work', role.projects],
-                      ].map(([title, items]) => items?.length > 0 && (
-                        <section key={title}>
-                          <h3>{title}</h3>
-                          <ul>{items.map((item) => <li key={item}>{item}</li>)}</ul>
-                        </section>
-                      ))}
+                      <RoleSections role={role} />
                     </div>
                     {role.skills?.length > 0 && <ul className="presentation-skills" aria-label="Skills and technologies">{role.skills.map((skill) => <li key={skill}>{skill}</li>)}</ul>}
                   </article>

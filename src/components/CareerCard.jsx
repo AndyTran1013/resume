@@ -1,3 +1,4 @@
+import RoleSections from './RoleSections'
 import { motion, useReducedMotion } from 'motion/react'
 
 function CareerCard({ role, logo, isExpanded, onToggle }) {
@@ -55,38 +56,7 @@ function CareerCard({ role, logo, isExpanded, onToggle }) {
         aria-hidden={!isExpanded}
         inert={!isExpanded}
       >
-        {role.responsibilities?.length > 0 && (
-          <div className="career-detail-section">
-            <h4>Responsibilities</h4>
-            <ul>
-              {role.responsibilities.map((responsibility) => (
-                <li key={responsibility}>{responsibility}</li>
-              ))}
-            </ul>
-          </div>
-        )}
-
-        {role.achievements?.length > 0 && (
-          <div className="career-detail-section">
-            <h4>Achievements</h4>
-            <ul>
-              {role.achievements.map((achievement) => (
-                <li key={achievement}>{achievement}</li>
-              ))}
-            </ul>
-          </div>
-        )}
-
-        {role.projects?.length > 0 && (
-          <div className="career-detail-section">
-            <h4>Relevant work</h4>
-            <ul>
-              {role.projects.map((project) => (
-                <li key={project}>{project}</li>
-              ))}
-            </ul>
-          </div>
-        )}
+        <RoleSections role={role} compact />
 
         {role.skills?.length > 0 && (
           <div className="career-skills">

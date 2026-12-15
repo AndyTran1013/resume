@@ -70,7 +70,7 @@ function AboutReveal({ className, id, visible, children }) {
   )
 }
 
-export default function AboutChapters({ chapterId, onToggle, onSelectOpenChapter }) {
+export default function AboutChapters({ chapterId, onToggle }) {
   const [previewChapterId, setPreviewChapterId] = useState(chapterId ?? chapters[0].id)
   const chapterOpen = Boolean(chapterId)
   const activeChapterId = chapterId ?? previewChapterId
@@ -91,7 +91,7 @@ export default function AboutChapters({ chapterId, onToggle, onSelectOpenChapter
   function selectChapter(id, trigger) {
     if (id === activeChapterId) return
     setPreviewChapterId(id)
-    if (chapterOpen) onSelectOpenChapter(id, trigger)
+    if (chapterOpen) onToggle(id, trigger)
   }
 
   useLayoutEffect(() => {
