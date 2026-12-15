@@ -149,9 +149,13 @@ export default class ProjectGallery extends Component {
                       data-detail-trigger={project.id}
                       onClick={(event) => onToggleProject(project.id, event.currentTarget)}
                     >
-                      <span className="project-card-action" aria-hidden="true">
-                        {isExpanded ? 'Close project ↑' : 'Explore project →'}
-                      </span>
+                      {isExpanded ? (
+                        <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true">
+                          <path d="M4 4L16 16M16 4L4 16" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+                        </svg>
+                      ) : (
+                        <span className="project-card-action" aria-hidden="true">Explore project →</span>
+                      )}
                     </button>
                     <span className="project-preview">
                       <img src={`${import.meta.env.BASE_URL}${project.preview}`} alt={project.previewAlt} />
